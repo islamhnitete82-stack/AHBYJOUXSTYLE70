@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم - AH BIJOUX STYLE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo;background:#FFFDF8;padding:16px}
+h1{font-size:24px}input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0;font-family:inherit}
+.btn{padding:12px 18px;border:0;border-radius:999px;font-weight:800;cursor:pointer}.gold{background:#111;color:#fff}
+.card{background:#fff;border:1px solid #EDE3D0;border-radius:18px;padding:14px;margin:10px 0;display:flex;gap:12px;align-items:center}
+.card img{width:70px;height:70px;object-fit:cover;border-radius:12px}
+</style>
+</head>
+<body>
+<h1>🔐 لوحة التحكم - AH BIJOUX STYLE</h1>
+<a href="index.html">← رجعي للموقع</a>
+<h3>➕ زيدي منتج جديد</h3>
+<input id="pName" placeholder="اسم المنتج - مثلا: خاتم ذهبي">
+<input id="pPrice" type="number" placeholder="الثمن DH">
+<input id="pOld" type="number" placeholder="الثمن القديم (اختياري)">
+<select id="pCat">
+<option value="bracelets">الأساور</option>
+<option value="necklaces">السلاسل</option>
+<option value="rings">الخواتم</option>
+<option value="earrings">الأقراط</option>
+<option value="sets">أطقم المجوهرات</option>
+<option value="accessories">الإكسسوارات</option>
+</select>
+<input id="pImg" placeholder="رابط التصويرة - Image URL">
+<textarea id="pDesc" placeholder="الوصف"></textarea>
+<input id="pBadge" placeholder="Badge - مثلا: جديد / الأكثر مبيعا">
+<button class="btn gold" style="width:100%" onclick="addProduct()">زيدي المنتج ✅</button>
+<h3>📦 المنتجات ديالك</h3>
+<div id="list"></div>
+<script>
+let products=JSON.parse(localStorage.getItem("ah_products")||"[]");
+function save(){ localStorage.setItem("ah_products",JSON.stringify(products)); render(); }
+function addProduct(){
+  const name=document.getElementById("pName").value.trim();
+  const price=document.getElementById("pPrice").value;
+  const img=document.getElementById("pImg").value.trim();
+  if(!name||!price||!img) return alert("عمري الاسم و الثمن و رابط التصويرة");
+  products.unshift({id:Date.now().toString(),name,price:Number(price),old:Number(document.getElementById("pOld").value||0),category:document.getElementById("pCat").value,desc:document.getElementById("pDesc").value,badge:document.getElementById("pBadge").value,img:img,images:[img]});
+  save(); alert("تزاد المنتج ✅");
+  document.getElementById("pName").value=""; document.getElementById("pPrice").value=""; document.getElementById("pImg").value=""; document.getElementById("pDesc").value="";
+}
+function del(id){ if(confirm("متأكدة بغيتي تمسحي هاد المنتج؟")){ products=products.filter(p=>p.id!==id); save(); } }
+function render(){
+  document.getElementById("list").innerHTML = products.length ? products.map(p=>`<div class="card"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><div>${p.price} DH</div></div><button onclick="del('${p.id}')" style="border:0;background:#ffe5e5;color:#c00;padding:8px 14px;border-radius:10px;cursor:pointer">🗑️ مسح</button></div>`).join("") : "<p>مازال ما كاين حتى منتج</p>";
+}
+render();
+</script>
+</body>
+</html>
